@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated Job Intelligence Scheduler | Mukul Kumar</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --primary: #4F46E5;
+      --primary-light: #EEF2FF;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #C7D2FE;
+    }
+
+    .badge-dark {
+      background: var(--text);
+      color: #FFFFFF;
+      border-color: var(--text);
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 720px;
+      margin-bottom: 1.5rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.65rem 1.2rem;
+      border-radius: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn:hover { opacity: 0.9; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    section {
+      margin-bottom: 2rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 1.2rem 1.4rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .step h3 {
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .step p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+
+    .pill {
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .pill-include {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #A7F3D0;
+    }
+
+    .pill-exclude {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #FECACA;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 1.5rem; }
+      h1 { font-size: 1.55rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="badge badge-dark">Case Study</span>
+        <span class="badge">Daily 11:00 AM IST</span>
+        <span class="badge">Google Gemini LLM</span>
+        <span class="badge">Google Sheets Backend</span>
+      </div>
+      <h1>Automated Multi-Channel Job Intelligence &amp; Tracking Scheduler</h1>
+      <p class="subtitle">
+        A daily AI-powered automation pipeline designed by <strong>Mukul Kumar</strong> to replace manual job hunting—monitoring 1,500+ target companies, enterprise ATS platforms, and public-sector portals for role-matched openings in IAM, Azure Cloud Operations, Virtualization, and IT Management.
+      </p>
+      <div class="actions">
+        <a href="https://github.com/kumar3golu/automated-job-intelligence-scheduler" target="_blank" class="btn btn-primary">View GitHub Repository</a>
+        <a href="mailto:mukul20kmr@gmail.com" class="btn btn-secondary">Contact Mukul Kumar</a>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">1,537+</div>
+        <div class="stat-label">Target Companies Tracked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">24 Hours</div>
+        <div class="stat-label">Fresh Vacancy Sweep Window</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">5+</div>
+        <div class="stat-label">Enterprise ATS Platforms</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">11:00 AM</div>
+        <div class="stat-label">Daily Automated Trigger (IST)</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>The Problem Solved</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Manual Search Overload</h3>
+          <p>Manually checking career portals across 1,500+ target companies, job boards, and government websites every day consumes hours and risks missing time-sensitive roles.</p>
+        </div>
+        <div class="card">
+          <h3>High Noise-to-Signal Ratio</h3>
+          <p>Standard keyword job alerts flood inboxes with irrelevant domains like pure DevOps, Intune/MDM, or migration roles instead of matching actual IAM and IT operations skills.</p>
+        </div>
+        <div class="card">
+          <h3>Fragmented Tracking</h3>
+          <p>Managing official career URLs, recruiter outreach emails, and multi-sector openings without a single source of truth makes consistent follow-up difficult.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>System Architecture &amp; Daily Workflow</h2>
+      <div class="pipeline">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h3>Scheduled Cloud Trigger</h3>
+            <p>Runs automatically every day at <strong>11:00 AM IST</strong> via <strong>Gemini Scheduled Actions</strong> without manual intervention.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h3>Centralized Google Sheets Backend</h3>
+            <p>Reads rotating batches from a structured database tracking <strong>1,537+ companies</strong>, official career portal URLs, and direct recruiter email addresses.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h3>Real-Time Multi-Platform Search Grounding</h3>
+            <p>Sweeps live openings from the last 24 hours across Workday, Greenhouse, Lever, SmartRecruiters, Oracle Cloud, LinkedIn, Naukri, Indeed, Instahyre, and Indian government portals.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <h3>Semantic AI Skill Filtering</h3>
+            <p>Uses <strong>Google Gemini (LLM)</strong> with structured rule logic to evaluate job descriptions against target skills and MBA in IT credentials—automatically dropping mismatched roles.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Precision Matching Logic</h2>
+      <div class="filter-grid">
+        <div class="card">
+          <h3>Included Skill &amp; Role Signals</h3>
+          <div class="pill-group">
+            <span class="pill pill-include">IAM / Identity Engineering</span>
+            <span class="pill pill-include">Microsoft Entra ID</span>
+            <span class="pill pill-include">Azure Cloud Operations</span>
+            <span class="pill pill-include">Active Directory</span>
+            <span class="pill pill-include">PowerShell &amp; Graph API</span>
+            <span class="pill pill-include">Virtualization (VMware / Hyper-V)</span>
+            <span class="pill pill-include">IT Operations &amp; Management</span>
+            <span class="pill pill-include">Delhi NCR &amp; Remote India</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Negative Filters (Auto-Excluded)</h3>
+          <div class="pill-group">
+            <span class="pill pill-exclude">Pure DevOps Roles</span>
+            <span class="pill pill-exclude">Microsoft Intune / MDM</span>
+            <span class="pill pill-exclude">Migration-Only Roles</span>
+            <span class="pill pill-exclude">Stale Listings (&gt;24h)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tech Stack &amp; Platforms Covered</h2>
+      <div class="card">
+        <div class="pill-group" style="margin-top: 0;">
+          <span class="pill">Google Gemini (LLM)</span>
+          <span class="pill">Gemini Scheduled Actions</span>
+          <span class="pill">Real-Time Web Search Grounding</span>
+          <span class="pill">Structured Prompt Engineering</span>
+          <span class="pill">Google Sheets Database</span>
+          <span class="pill">Google Workspace Integration</span>
+          <span class="pill">Workday</span>
+          <span class="pill">Greenhouse</span>
+          <span class="pill">Lever</span>
+          <span class="pill">SmartRecruiters</span>
+          <span class="pill">Oracle Cloud</span>
+          <span class="pill">LinkedIn / Naukri / Indeed / Instahyre</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Built by <strong>Mukul Kumar</strong> &middot; <a href="https://github.com/kumar3golu/automated-job-intelligence-scheduler" target="_blank">GitHub</a> &middot; <a href="mailto:mukul20kmr@gmail.com">mukul20kmr@gmail.com</a></p>
+    </footer>
+  </div>
+</body>
+</html>
